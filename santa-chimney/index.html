@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CAM 03 · Pull Santa out of the chimney</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#fff;font-family:"DejaVu Sans Mono","SFMono-Regular",Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace;touch-action:none;user-select:none;-webkit-user-select:none}
+#feed{position:fixed;inset:0;will-change:transform}
+#stage,#noise{position:absolute;inset:0;width:100%;height:100%;display:block}
+#noise{opacity:.10;mix-blend-mode:screen;image-rendering:pixelated}
+#scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.35) 100%)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.hud{position:fixed;font-size:clamp(14px,1.9vw,30px);font-weight:700;letter-spacing:.06em;text-shadow:0 0 2px #000,1px 1px 2px rgba(0,0,0,.8);pointer-events:none;white-space:nowrap}
+#tl{left:3%;top:4.2%}
+#tr{right:3%;top:4.2%;display:flex;align-items:center;gap:.45em}
+#dot{width:.62em;height:.62em;border-radius:50%;background:#ff2a2a;box-shadow:0 0 8px #ff2a2a}
+#ts{left:3%;bottom:4.2%}
+#meter{right:3%;bottom:4.2%;font-size:clamp(12px,1.3vw,20px);display:none;align-items:center;gap:.6em}
+#meter .bar{width:9em;height:.75em;border:2px solid rgba(255,255,255,.85);position:relative}
+#meter .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#fff}
+#alert{left:50%;top:13%;transform:translateX(-50%);text-align:center;opacity:0}
+#alert .tag{display:inline-block;padding:.25em .7em;border:3px solid #ff2a2a;background:rgba(160,0,0,.45);color:#fff;font-size:clamp(16px,2.2vw,34px)}
+#alert .merry{margin-top:.5em;font-size:clamp(22px,3.6vw,56px);font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;letter-spacing:.02em;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+/* CAM 04 picture-in-picture */
+#cam{position:fixed;right:3%;bottom:calc(4.2% + 2.2em);width:min(24vw,330px);aspect-ratio:4/3;overflow:hidden;background:#0a0d14;border:2px solid rgba(255,255,255,.75);box-shadow:0 8px 30px rgba(0,0,0,.6);display:none}
+#cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#cam video{filter:saturate(.55) contrast(1.1) brightness(.95)}
+#cam .lbl{position:absolute;left:8px;top:6px;font-size:13px;font-weight:700;text-shadow:0 0 2px #000,1px 1px 2px #000;z-index:2}
+#cam .lbl2{position:absolute;right:8px;top:6px;font-size:13px;font-weight:700;text-shadow:1px 1px 2px #000;z-index:2}
+#cam .ph{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:6px;font-size:14px;font-weight:700;color:#c9d3e6;text-align:center;background:repeating-linear-gradient(45deg,#1a2030 0 14px,#141927 14px 28px)}
+#cam .ph b{font-size:38px}
+#hint{position:fixed;left:50%;top:4.2%;transform:translateX(-50%);font-size:clamp(13px,1.4vw,20px);background:rgba(0,0,0,.5);padding:.35em .9em;border:1px solid rgba(255,255,255,.35);display:none;white-space:nowrap}
+/* start */
+#start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);z-index:10}
+#start .card{text-align:center;padding:34px 40px;max-width:680px;background:rgba(8,10,16,.82);border:2px solid rgba(255,255,255,.3);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#start .eyebrow{color:#ff5a5a;font-weight:700;letter-spacing:.15em;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+#start h1{margin-top:12px;font-size:clamp(26px,3.8vw,44px);line-height:1.15;font-family:Georgia,"Times New Roman",serif}
+#start h2{margin-top:8px;font-size:clamp(17px,2.1vw,24px);color:#ffd9a0;font-weight:700;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+#start p{margin-top:14px;font-size:16px;color:#cfd6e4;line-height:1.6}
+.btn{display:inline-block;margin:20px 6px 0;padding:13px 24px;border:0;font:inherit;font-size:17px;font-weight:700;cursor:pointer;letter-spacing:.03em}
+.btn.main{background:#e0262f;color:#fff}
+.btn.alt{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.55)}
+.btn:hover{filter:brightness(1.12)}
+#loading{margin-top:14px;font-size:13px;color:#ffd9a0}
+#start small{display:block;margin-top:12px;color:#8e98ad;font-size:12px}
+#mute{position:fixed;left:3%;top:calc(4.2% + 2.4em);background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.4);color:#fff;font:inherit;font-size:13px;padding:4px 8px;cursor:pointer;display:none}
+</style></head>
+<body>
+<div id="feed"><canvas id="stage"></canvas><canvas id="noise" width="320" height="180"></canvas><div id="scan"></div><div id="vig"></div><div id="flash"></div></div>
+<div class="hud" id="tl">CAM 03&nbsp;&nbsp;ROOF-NE</div>
+<div class="hud" id="tr"><span id="dot"></span>REC</div>
+<div class="hud" id="ts">2026-12-24&nbsp;&nbsp;23:58:17</div>
+<div class="hud" id="meter"><span>PULL</span><div class="bar"><div class="fill" id="fill"></div></div><span id="pct">0%</span></div>
+<div class="hud" id="alert"><div class="tag">⚠ MOTION DETECTED: SANTA</div><div class="merry">Merry Christmas 🎄</div></div>
+<div id="cam"><video id="video" playsinline muted></video><canvas id="skel"></canvas><div class="lbl">CAM 04</div><div class="lbl2" id="camtag">✋</div><div class="ph"><b>✋</b>CAM 04 · webcam<br>(placeholder)</div></div>
+<div id="hint">✋ Raise your hand to pull Santa out · 抬手把圣诞老人拔出来</div>
+<button id="mute">SOUND ON</button>
+<div id="start"><div class="card">
+  <div class="eyebrow"><span style="width:10px;height:10px;border-radius:50%;background:#ff2a2a;display:inline-block"></span>LIVE · CAM 03 · ROOF-NE</div>
+  <h1>Santa is stuck in our chimney.</h1>
+  <h2>圣诞老人卡在烟囱里了，快把他拔出来！</h2>
+  <p>Raise your hand to pull Santa out<br>抬手把圣诞老人拔出来 · 放下手他会滑回去</p>
+  <button class="btn main" id="btnCam">📷 Allow camera / 开启摄像头</button>
+  <button class="btn alt" id="btnMouse">🖱️ Mouse / touch · 用鼠标或手指拖</button>
+  <div id="loading">Loading footage… 0%</div>
+  <small>The camera is processed only in your browser; nothing is uploaded. 摄像头画面只在本机处理，不会上传。</small>
+</div></div>
+<script type="module">
+const FRAME_COUNT=193, FPS=24;
+const IDLE_MAX=26;      // first ~1 s: legs kicking in place (idle loop)
+const POP_FRAME=114;    // soot burst in the footage
+const ALERT_FRAME=150;  // Santa landed
+const params=new URLSearchParams(location.search), CAPTURE=params.has('capture');
+const $=id=>document.getElementById(id);
+const stage=$('stage'), ctx=stage.getContext('2d'), noise=$('noise'), nctx=noise.getContext('2d');
+
+// frames
+const frames=new Array(FRAME_COUNT); let loaded=0;
+const FRAME_OFFS=[[0,40593],[40593,40458],[81051,40581],[121632,40702],[162334,40807],[203141,40776],[243917,40758],[284675,40728],[325403,40917],[366320,40926],[407246,40956],[448202,40882],[489084,41085],[530169,41175],[571344,41343],[612687,41285],[653972,41510],[695482,41591],[737073,41603],[778676,41532],[820208,41659],[861867,41540],[903407,41536],[944943,41457],[986400,41676],[1028076,41573],[1069649,41652],[1111301,41601],[1152902,41789],[1194691,41466],[1236157,41384],[1277541,41420],[1318961,41604],[1360565,41573],[1402138,41645],[1443783,41551],[1485334,41725],[1527059,41625],[1568684,41766],[1610450,41875],[1652325,42100],[1694425,42131],[1736556,42320],[1778876,42320],[1821196,42451],[1863647,42181],[1905828,42157],[1947985,42072],[1990057,42075],[2032132,41897],[2074029,41778],[2115807,41865],[2157672,42101],[2199773,42064],[2241837,42139],[2283976,42088],[2326064,42218],[2368282,42122],[2410404,42202],[2452606,42321],[2494927,42583],[2537510,42722],[2580232,42881],[2623113,42843],[2665956,42959],[2708915,42933],[2751848,42981],[2794829,42823],[2837652,42896],[2880548,42784],[2923332,42888],[2966220,43044],[3009264,43265],[3052529,43219],[3095748,43352],[3139100,43394],[3182494,43517],[3226011,43306],[3269317,43320],[3312637,43260],[3355897,43472],[3399369,43308],[3442677,43272],[3485949,43286],[3529235,43482],[3572717,43412],[3616129,43577],[3659706,43518],[3703224,43609],[3746833,43465],[3790298,43404],[3833702,43270],[3876972,43404],[3920376,43092],[3963468,43186],[4006654,43207],[4049861,43412],[4093273,43247],[4136520,43341],[4179861,43232],[4223093,43407],[4266500,43356],[4309856,43205],[4353061,43264],[4396325,43617],[4439942,43480],[4483422,43543],[4526965,43391],[4570356,43577],[4613933,43214],[4657147,43244],[4700391,43121],[4743512,43359],[4786871,42998],[4829869,42662],[4872531,42083],[4914614,41811],[4956425,41331],[4997756,40539],[5038295,40011],[5078306,40101],[5118407,40108],[5158515,40342],[5198857,40522],[5239379,40938],[5280317,41152],[5321469,41501],[5362970,41804],[5404774,42352],[5447126,42642],[5489768,42885],[5532653,43026],[5575679,43557],[5619236,43629],[5662865,43938],[5706803,43826],[5750629,44346],[5794975,44554],[5839529,44659],[5884188,44704],[5928892,45156],[5974048,45412],[6019460,46070],[6065530,46363],[6111893,46829],[6158722,47280],[6206002,48054],[6254056,48240],[6302296,48532],[6350828,48750],[6399578,48907],[6448485,48737],[6497222,48917],[6546139,48679],[6594818,48819],[6643637,48744],[6692381,49068],[6741449,48859],[6790308,49069],[6839377,49038],[6888415,49398],[6937813,49193],[6987006,49374],[7036380,49331],[7085711,49636],[7135347,49484],[7184831,49650],[7234481,49779],[7284260,50182],[7334442,50130],[7384572,50325],[7434897,50461],[7485358,50941],[7536299,50953],[7587252,51429],[7638681,51663],[7690344,52045],[7742389,51763],[7794152,52024],[7846176,52037],[7898213,52393],[7950606,52051],[8002657,52164],[8054821,52185],[8107006,52494],[8159500,52333],[8211833,52503],[8264336,52627],[8316963,52814],[8369777,52563],[8422340,52628],[8474968,52594],[8527562,52692]];
+const loadAll=fetch('frames.bin').then(r=>r.arrayBuffer()).then(buf=>Promise.all(FRAME_OFFS.map(([o,l],i)=>new Promise(res=>{const im=new Image();
+  im.onload=im.onerror=()=>{loaded++;$('loading').textContent=loaded<FRAME_COUNT?'Loading footage… '+Math.round(loaded/FRAME_COUNT*100)+'%':'Feed ready · 准备好了';res();};
+  im.src=URL.createObjectURL(new Blob([new Uint8Array(buf,o,l)],{type:'image/jpeg'}));frames[i]=im;}))));
+function resize(){const d=Math.min(devicePixelRatio||1,2);stage.width=innerWidth*d;stage.height=innerHeight*d;lastDrawn=-1;}
+addEventListener('resize',resize);
+
+let target=0, shown=0, lastDrawn=-1, idleT=0, popArmed=true, popT=-1, alertA=0, clock=0, mode='idle';
+const nonce=()=>Math.random();
+function cover(iw,ih,cw,ch){const s=Math.max(cw/iw,ch/ih);const w=iw*s,h=ih*s;return [(cw-w)/2,(ch-h)/2,w,h];}
+function drawFrame(idx,glitch){
+  const im=frames[idx]; if(!(im&&im.complete&&im.naturalWidth)) return;
+  const [x,y,w,h]=cover(im.naturalWidth,im.naturalHeight,stage.width,stage.height);
+  ctx.drawImage(im,x,y,w,h);
+  if(glitch>0){ // horizontal tearing slices + colour shift
+    const n=6+Math.floor(glitch*10);
+    for(let i=0;i<n;i++){const sy=Math.random()*stage.height, sh=4+Math.random()*stage.height*.06*glitch, off=(Math.random()-.5)*stage.width*.08*glitch;
+      ctx.drawImage(stage,0,sy,stage.width,sh,off,sy,stage.width,sh);}
+    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.25*glitch;ctx.drawImage(im,x+12*glitch,y,w,h);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  }
+  lastDrawn=idx;
+}
+function drawNoise(){const img=nctx.createImageData(320,180),d=img.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;}nctx.putImageData(img,0,0);}
+
+// audio
+let actx=null, muted=false;
+function popSound(){ if(muted) return; try{
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const t=actx.currentTime;
+  const o=actx.createOscillator(),g=actx.createGain(); o.type='sine'; o.frequency.setValueAtTime(380,t); o.frequency.exponentialRampToValueAtTime(55,t+.2);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(1,t+.004); g.gain.exponentialRampToValueAtTime(.001,t+.3); o.connect(g).connect(actx.destination); o.start(t); o.stop(t+.35);
+  const len=actx.sampleRate*.6,buf=actx.createBuffer(1,len,actx.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,4);
+  const n=actx.createBufferSource(); n.buffer=buf; const f=actx.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(2200,t); f.frequency.exponentialRampToValueAtTime(300,t+.5);
+  const ng=actx.createGain(); ng.gain.value=.7; n.connect(f).connect(ng).connect(actx.destination); n.start(t);
+  // tiny sleigh-bell jingle afterwards
+  for(let k=0;k<6;k++){const s=t+.55+k*.07,oo=actx.createOscillator(),gg=actx.createGain();oo.type='triangle';oo.frequency.value=[2637,3136,2637,3520,3136,3951][k];
+    gg.gain.setValueAtTime(.0001,s);gg.gain.exponentialRampToValueAtTime(.09,s+.005);gg.gain.exponentialRampToValueAtTime(.001,s+.25);oo.connect(gg).connect(actx.destination);oo.start(s);oo.stop(s+.3);}
+ }catch(e){} }
+
+function pad(n){return String(n).padStart(2,'0');}
+function update(dt){
+  clock+=dt; idleT+=dt;
+  // smoothing: exponential follow, snaps when close -> stops when the hand stops
+  const diff=target-shown; shown=Math.abs(diff)<.0015?target:shown+diff*(1-Math.exp(-dt*8));
+  const pIdx=Math.round(shown*(FRAME_COUNT-1));
+  let idx=pIdx;
+  if(pIdx<IDLE_MAX && mode!=='idle'){const ph=(idleT*FPS)%(2*IDLE_MAX);idx=Math.max(pIdx,Math.round(ph<IDLE_MAX?ph:2*IDLE_MAX-ph));}
+  if(popArmed && idx>=POP_FRAME){popArmed=false;popT=0;popSound();}
+  if(!popArmed && idx<POP_FRAME-20) popArmed=true;
+  // POP effects: shake + flash + glitch for ~0.6 s
+  let glitch=0, shake=0, flash=0;
+  if(popT>=0){popT+=dt; const u=popT/0.65; if(u>=1) popT=-1; else {shake=(1-u); glitch=Math.max(0,1-u*1.6); flash=Math.max(0,1-u*5)*.55;}}
+  const feed=$('feed');
+  feed.style.transform=shake>0?'translate('+((Math.random()-.5)*28*shake).toFixed(1)+'px,'+((Math.random()-.5)*20*shake).toFixed(1)+'px)':'';
+  $('flash').style.opacity=flash.toFixed(3);
+  if(idx!==lastDrawn||glitch>0) drawFrame(idx,glitch);
+  drawNoise();
+  // alert caption
+  alertA+=((idx>=ALERT_FRAME?1:0)-alertA)*(1-Math.exp(-dt*5)); $('alert').style.opacity=alertA.toFixed(3);
+  $('alert').querySelector('.tag').style.visibility=(alertA>.05 && Math.floor(clock*2.5)%2===0)?'visible':(alertA>.05?'hidden':'visible');
+  // HUD
+  $('dot').style.visibility=Math.floor(clock*1.6)%2===0?'visible':'hidden';
+  const s=17+Math.floor(clock), sec=s%60, min=58+Math.floor(s/60), hr=23+Math.floor(min/60);
+  $('ts').innerHTML=(hr>=24?'2026-12-25&nbsp;&nbsp;'+pad(hr-24):'2026-12-24&nbsp;&nbsp;'+pad(hr))+':'+pad(min%60)+':'+pad(sec);
+  $('fill').style.width=(shown*100).toFixed(1)+'%'; $('pct').textContent=String(Math.round(shown*100)).padStart(3,' ')+'%';
+}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);requestAnimationFrame(loop);}
+window.__santa={setTarget(v){target=Math.max(0,Math.min(1,v));},step(dt){update(dt);},get state(){return {target,shown,frame:lastDrawn};},ready:loadAll};
+
+// mouse / touch / wheel fallback
+let drag=null;
+addEventListener('pointerdown',e=>{if(mode==='idle'||e.target.closest('button'))return;drag={y:e.clientY,t:target};});
+addEventListener('pointermove',e=>{if(!drag)return;target=Math.max(0,Math.min(1,drag.t+(drag.y-e.clientY)/(innerHeight*.6)));});
+addEventListener('pointerup',()=>drag=null);addEventListener('pointercancel',()=>drag=null);
+addEventListener('wheel',e=>{if(mode==='idle')return;target=Math.max(0,Math.min(1,target-e.deltaY/1500));},{passive:true});
+addEventListener('keydown',e=>{if(e.key==='ArrowUp')target=Math.min(1,target+.05);if(e.key==='ArrowDown')target=Math.max(0,target-.05);});
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'SOUND OFF':'SOUND ON';};
+
+function begin(m){mode=m;$('start').style.display='none';$('meter').style.display='flex';$('mute').style.display=(m==='demo'?'none':'block');
+  $('hint').style.display='block';$('hint').textContent=m==='mouse'?'👆 Drag up or scroll to pull Santa out · 往上拖动把圣诞老人拔出来':'✋ Raise your hand to pull Santa out · 抬手把圣诞老人拔出来';
+  setTimeout(()=>$('hint').style.display='none',CAPTURE?1e9:6000);
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();}catch(e){}}
+$('btnMouse').onclick=async()=>{await loadAll;begin('mouse');};
+
+const EDGES=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+$('btnCam').onclick=async()=>{
+  $('btnCam').textContent='⏳ Starting… 启动中';
+  try{
+    const video=$('video');
+    video.srcObject=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'},audio:false}); await video.play();
+    const {FilesetResolver,HandLandmarker}=await import('./vision_bundle.mjs');
+    const fs=await FilesetResolver.forVisionTasks('.');
+    const opt=d=>({baseOptions:{modelAssetPath:'./hand_landmarker.task',delegate:d},runningMode:'VIDEO',numHands:1});
+    let lm; try{lm=await HandLandmarker.createFromOptions(fs,opt('GPU'));}catch(e){lm=await HandLandmarker.createFromOptions(fs,opt('CPU'));}
+    await loadAll; $('cam').style.display='block'; begin('camera');
+    const sk=$('skel'),sc=sk.getContext('2d'); let yLow=.80,yHigh=.30,lastT=-1;
+    const tick=()=>{
+      if(video.readyState>=2&&video.currentTime!==lastT){lastT=video.currentTime;
+        const r=lm.detectForVideo(video,performance.now()); sk.width=video.videoWidth; sk.height=video.videoHeight; sc.clearRect(0,0,sk.width,sk.height);
+        const h=r.landmarks&&r.landmarks[0];
+        if(h){const y=(h[0].y+h[9].y)/2; if(y>yLow)yLow=Math.min(.95,y); if(y<yHigh)yHigh=Math.max(.05,y);
+          target=Math.max(0,Math.min(1,(yLow-y)/(yLow-yHigh)));
+          sc.lineWidth=4;sc.strokeStyle='#39ff7a';sc.fillStyle='#fff';
+          for(const [a,b] of EDGES){sc.beginPath();sc.moveTo(h[a].x*sk.width,h[a].y*sk.height);sc.lineTo(h[b].x*sk.width,h[b].y*sk.height);sc.stroke();}
+          for(const p of h){sc.beginPath();sc.arc(p.x*sk.width,p.y*sk.height,4,0,7);sc.fill();}
+          $('camtag').textContent='HAND '+Math.round(target*100)+'%';
+        } else $('camtag').textContent='NO HAND · 举起手';   // no hand: Santa stays put
+      }
+      requestAnimationFrame(tick);};
+    tick();
+  }catch(err){console.error(err);$('btnCam').textContent='📷 Allow camera / 开启摄像头';
+    $('loading').textContent='Camera unavailable ('+(err.name||err)+'). Needs https or localhost — use mouse instead · 摄像头不可用，请用鼠标玩';}
+};
+if(params.has('demo')) loadAll.then(()=>{begin('demo');$('cam').style.display='block';$('cam').querySelector('.ph').style.display='flex';$('camtag').style.display='none';});
+resize(); loadAll.then(()=>{lastDrawn=-1;update(0);});
+if(!CAPTURE) requestAnimationFrame(loop);
+</script></body></html>
